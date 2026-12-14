@@ -77,7 +77,7 @@ app.include_router(reviews_router, prefix=f"{prefix}/reviews", tags=["Reviews"])
 
 @app.get("/")
 async def root():
-    return {"message": "Amakund Producer Company Limited API", "docs": "/docs"}
+    return {"message": "Keshariya Tea Co. API", "docs": "/docs"}
 
 
 @app.get("/health")

@@ -14,22 +14,23 @@ from app.config import settings
 from app.models import Product, ProductVariant
 
 
-FEED_BRAND = "Amakund Producer Company Limited"
+FEED_BRAND = "Keshariya Tea Co."
 
 _BRAND_SUFFIX_RE = re.compile(
-    r"\s*[|\u2013\u2014-]\s*(chair\s*dekho(\.com)?|amakund(\s*producer(\s*company)?(\s*limited)?)?)\s*$",
+    r"\s*[|\u2013\u2014-]\s*(chair\s*dekho(\.com)?|keshariya(\s*tea(\s*company)?)?|governor\s*tea)\s*$",
     re.I,
 )
 
 # First match wins; checked against name, then product_type metafield, then category.
 _GOOGLE_CATEGORIES = [
-    (re.compile(r"necklace|mala", re.I), "Apparel & Accessories > Jewelry > Necklaces"),
-    (re.compile(r"bracelet|bangle", re.I), "Apparel & Accessories > Jewelry > Bracelets"),
-    (re.compile(r"earring|jhumka", re.I), "Apparel & Accessories > Jewelry > Earrings"),
-    (re.compile(r"ring|anklet", re.I), "Apparel & Accessories > Jewelry"),
-    (re.compile(r"bead|beadwork", re.I), "Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts"),
+    (re.compile(r"tea\s*bag", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
+    (re.compile(r"green\s*tea", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
+    (re.compile(r"masala|chai", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
+    (re.compile(r"loose|leaf", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
+    (re.compile(r"governor", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
+    (re.compile(r"tea", re.I), "Food, Beverages & Tobacco > Beverages > Tea & Infusions"),
 ]
-_DEFAULT_GOOGLE_CATEGORY = "Apparel & Accessories > Jewelry"
+_DEFAULT_GOOGLE_CATEGORY = "Food, Beverages & Tobacco > Beverages > Tea & Infusions"
 _KIDS_RE = re.compile(r"\bkids?\b|child|baby", re.I)
 
 

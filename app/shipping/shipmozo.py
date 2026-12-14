@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import HTTPException
@@ -16,6 +17,12 @@ from app.models import Order, Shipment
 from app.shipping import service as sr
 
 logger = logging.getLogger("shipping.shipmozo")
+
+
+def _fallback_order_email(order_id: str) -> str:
+    host = urlparse(settings.FRONTEND_URL or "http://localhost:3000").hostname or "localhost"
+    domain = "orders.local" if host in {"localhost", "127.0.0.1"} else f"orders.{host}"
+    return f"order-{order_id.lower()}@{domain}"
 
 
 def shipmozo_configured() -> bool:
@@ -182,7 +189,7 @@ def _build_push_payload(order: Order, weight_kg: float) -> dict:
             status_code=400,
             detail=f"Order {order.order_id} is missing city/state for Shipmozo.",
         )
-    email = order.customer_email or f"order-{order.order_id.lower()}@orders.beadworks.milega.online"
+    email = order.customer_email or _fallback_order_email(order.order_id)
 
     products = []
     for item in order.items or []:

@@ -1,4 +1,5 @@
 import logging
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import HTTPException
@@ -13,6 +14,12 @@ from app.models import Order, Shipment
 logger = logging.getLogger("shipping")
 
 _token_cache: dict = {"token": None}
+
+
+def _fallback_order_email(order_id: str) -> str:
+    host = urlparse(settings.FRONTEND_URL or "http://localhost:3000").hostname or "localhost"
+    domain = "orders.local" if host in {"localhost", "127.0.0.1"} else f"orders.{host}"
+    return f"order-{order_id.lower()}@{domain}"
 
 
 def shiprocket_configured() -> bool:
@@ -182,7 +189,7 @@ def _build_adhoc_payload(order: Order, weight_kg: float) -> dict:
         "billing_state": order.address_state,
         "billing_country": "India",
         "billing_email": order.customer_email
-        or f"order-{order.order_id.lower()}@orders.beadworks.milega.online",
+        or _fallback_order_email(order.order_id),
         "billing_phone": "".join(c for c in (order.customer_phone or "") if c.isdigit())[
             -10:
         ],

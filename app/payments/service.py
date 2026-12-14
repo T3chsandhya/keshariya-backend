@@ -67,7 +67,7 @@ def _api_public_base() -> str:
 
     Preference:
     1. API_PUBLIC_URL (full URL, optional)
-    2. Derive from FRONTEND_URL (e.g. beadworks.milega.online → api.beadworks.milega.online)
+    2. Derive from FRONTEND_URL (e.g. shop.example.com → api.shop.example.com)
     3. Localhost for development
     """
     base = (settings.API_PUBLIC_URL or "").rstrip("/")
@@ -87,7 +87,16 @@ def _api_public_base() -> str:
 
 
 def _frontend_base() -> str:
-    return (settings.FRONTEND_URL or "https://beadworks.milega.online").rstrip("/")
+    return (settings.FRONTEND_URL or "http://localhost:3000").rstrip("/")
+
+
+def _orders_email_domain() -> str:
+    from urllib.parse import urlparse
+
+    host = urlparse(settings.FRONTEND_URL or "http://localhost:3000").hostname or "localhost"
+    if host in {"localhost", "127.0.0.1"}:
+        return "orders.local"
+    return f"orders.{host}"
 
 
 async def _build_checkout(
@@ -143,8 +152,8 @@ def _customer_email(customer: dict) -> str:
         return email
     phone = "".join(ch for ch in str(customer.get("mobile") or "") if ch.isdigit())
     if phone:
-        return f"{phone}@orders.beadworks.milega.online"
-    return "orders@beadworks.milega.online"
+        return f"{phone}@{_orders_email_domain()}"
+    return f"no-reply@{_orders_email_domain()}"
 
 
 async def create_payment_order(
@@ -200,7 +209,7 @@ async def _create_payu_order(checkout: dict, customer: dict, user_id: int | None
     firstname = (customer.get("name") or "Customer")[:60]
     email = _customer_email(customer)
     phone = "".join(ch for ch in str(customer.get("mobile") or "") if ch.isdigit())[-10:]
-    productinfo = f"{settings.BRAND_NAME or 'Amakund'} Order"
+    productinfo = f"{settings.BRAND_NAME or 'Keshariya Tea'} Order"
     udf1 = str(user_id or "")
     key = settings.PAYU_KEY
     salt = settings.PAYU_SALT

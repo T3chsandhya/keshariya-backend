@@ -555,7 +555,7 @@ async def ensure_reels_category():
 
 
 async def seed_default_categories():
-    """Seed default beadwork categories and map existing products."""
+    """Seed default tea categories and map existing products."""
     import re
 
     from sqlalchemy import select, update
@@ -569,12 +569,12 @@ async def seed_default_categories():
         return s
 
     defaults = [
-        {"name": "Necklaces", "position": 0},
-        {"name": "Bracelets & Bangles", "position": 1},
-        {"name": "Earrings", "position": 2},
-        {"name": "Traditional Beadwork", "position": 3},
-        {"name": "Gift Sets", "position": 4},
-        {"name": "Accessories", "position": 5},
+        {"name": "Governor Tea", "position": 0},
+        {"name": "Loose Tea", "position": 1},
+        {"name": "Tea Bags", "position": 2},
+        {"name": "Blends", "position": 3},
+        {"name": "Gift Packs", "position": 4},
+        {"name": "Bulk & Wholesale", "position": 5},
     ]
 
     async with AsyncSessionLocal() as session:

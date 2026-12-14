@@ -44,7 +44,7 @@ async def get_or_create_user_by_phone(
         derived_name = name.strip() or f"Customer {phone[-4:]}"
         user = User(
             phone=phone,
-            email=f"{phone}@mobile.amakund.local",
+            email=f"{phone}@mobile.keshariyatea.local",
             name=derived_name,
             role="customer",
             is_active=True,

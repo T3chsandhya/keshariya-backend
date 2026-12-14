@@ -13,40 +13,40 @@ from sqlalchemy import select
 # weight is in grams (see app.orders.models.total_cart_weight_grams)
 PRODUCTS_DATA = [
     {
-        "name": "Bonda Heritage Beaded Necklace",
-        "description": "Handcrafted multi-strand necklace using traditional Bonda beadwork techniques. Each piece is made by artisans in Malkangiri.",
-        "price": 899.0,
-        "mrp": 1199.0,
-        "category_name": "Necklaces",
-        "stock": 25,
-        "unit": "piece",
-        "weight": 120,
+        "name": "Governor Tea Premium Blend 500g",
+        "description": "Signature Governor Tea blend — carefully selected leaves, rich aroma, and consistent taste. No adulteration, no artificial colours.",
+        "price": 249.0,
+        "mrp": 299.0,
+        "category_name": "Governor Tea",
+        "stock": 100,
+        "unit": "pack",
+        "weight": 500,
         "is_featured": True,
-        "tags": ["necklace", "bonda", "handcrafted"],
+        "tags": ["governor", "tea", "blend"],
     },
     {
-        "name": "Tribal Glass Bead Bracelet Set",
-        "description": "Set of two adjustable bracelets with authentic tribal colour patterns. Lightweight for everyday wear.",
-        "price": 449.0,
-        "mrp": 599.0,
-        "category_name": "Bracelets & Bangles",
-        "stock": 40,
-        "unit": "set",
-        "weight": 80,
+        "name": "Everyday Strong Leaf Tea 250g",
+        "description": "Robust loose-leaf tea for daily cups. Evaluated by experienced tea tasters for natural colour and full-bodied flavour.",
+        "price": 149.0,
+        "mrp": 179.0,
+        "category_name": "Loose Tea",
+        "stock": 120,
+        "unit": "pack",
+        "weight": 250,
         "is_featured": True,
-        "tags": ["bracelet", "bangle", "beadwork"],
+        "tags": ["loose", "leaf", "strong"],
     },
     {
-        "name": "Traditional Bead Earrings Pair",
-        "description": "Statement earrings reflecting Bonda heritage motifs. Hypoallergenic hooks; crafted by skilled women artisans.",
-        "price": 349.0,
-        "mrp": 499.0,
-        "category_name": "Earrings",
-        "stock": 35,
-        "unit": "pair",
-        "weight": 40,
+        "name": "Classic Tea Bags Box (25 bags)",
+        "description": "Convenient tea bags from quality-assured blends. Fresh, pure tea for home and office.",
+        "price": 99.0,
+        "mrp": 129.0,
+        "category_name": "Tea Bags",
+        "stock": 80,
+        "unit": "box",
+        "weight": 50,
         "is_featured": False,
-        "tags": ["earrings", "traditional", "handmade"],
+        "tags": ["tea-bags", "classic"],
     },
 ]
 
@@ -106,7 +106,7 @@ async def seed_products():
                 )
 
         await session.commit()
-        print("Amakund sample products seeded")
+        print("Keshariya Tea sample products seeded")
 
 
 if __name__ == "__main__":

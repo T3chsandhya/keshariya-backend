@@ -53,7 +53,7 @@ def _auth_headers() -> dict[str, str]:
 
 
 _BRAND_SUFFIX_RE = re.compile(
-    r"\s*[|\u2013\u2014-]\s*(chair\s*dekho(\.com)?|amakund(\s*producer(\s*company)?(\s*limited)?)?)\s*$",
+    r"\s*[|\u2013\u2014-]\s*(chair\s*dekho(\.com)?|keshariya(\s*tea(\s*company)?)?|governor\s*tea)\s*$",
     re.I,
 )
 
@@ -145,7 +145,7 @@ def _build_manifest(order: Order, reference: str) -> dict:
         "shipment_height": str(height),
         "shipping_mode": _clean(settings.DELHIVERY_SHIPPING_MODE) or "Surface",
         "address_type": "home",
-        "seller_name": settings.BRAND_NAME or "Amakund Producer Company Limited",
+        "seller_name": settings.BRAND_NAME or "Keshariya Tea Co.",
         "seller_add": "",
         "seller_inv": order.order_id,
         "waybill": "",

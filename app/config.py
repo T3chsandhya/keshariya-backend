@@ -7,17 +7,17 @@ _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "Amakund Producer Company Limited"
+    APP_NAME: str = "Keshariya Tea Co."
     ENVIRONMENT: str = "development"
     API_V1_PREFIX: str = "/api/v1"
     FRONTEND_URL: str = "http://localhost:3000"
-    # Public API base for PayU surl/furl (e.g. https://api.beadworks.milega.online/api/v1)
+    # Public API base for PayU surl/furl (e.g. https://api.example.com/api/v1)
     API_PUBLIC_URL: str = ""
     # Comma-separated extra origins (e.g. preview URL + custom domain)
     CORS_ORIGINS: str = ""
 
     DATABASE_URL: str = (
-        "postgresql+asyncpg://postgres:postgres@localhost:5432/amakund"
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/keshariya_tea"
     )
 
     JWT_SECRET_KEY: str = "change-me-in-production"
@@ -51,13 +51,13 @@ class Settings(BaseSettings):
     TWILIO_AUTH_TOKEN: str = ""
     TWILIO_FROM_NUMBER: str = ""
 
-    ADMIN_EMAIL: str = "amakundproducerorganisation@gmail.com"
+    ADMIN_EMAIL: str = "keshariyatea@gmail.com"
     ADMIN_USERNAME: str = "admin"
     ADMIN_PASSWORD: str = "admin"
     # Locked storefront / notification identity (shown in Admin → Settings)
-    BRAND_NAME: str = "Amakund Producer Company Limited"
-    ADMIN_NOTIFY_PHONE: str = "9438714921"
-    ADMIN_NOTIFY_EMAIL: str = "amakundproducerorganisation@gmail.com"
+    BRAND_NAME: str = "Keshariya Tea Co."
+    ADMIN_NOTIFY_PHONE: str = "9423590126"
+    ADMIN_NOTIFY_EMAIL: str = "keshariyatea@gmail.com"
 
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
@@ -138,7 +138,7 @@ class Settings(BaseSettings):
     # Optional; when empty the place is looked up once from GOOGLE_PLACE_QUERY
     GOOGLE_PLACE_ID: str = ""
     GOOGLE_PLACE_QUERY: str = (
-        "AMAKUND PRODUCER COMPANY LIMITED, Khairput, Main Road, Malkangiri, Odisha"
+        "Keshariya Tea Co., Bhudhwar Peth, Samrat Chouk, Solapur, Maharashtra 413002"
     )
     # Business Profile → "Ask for reviews" link; falls back to a writereview URL from the place id
     GOOGLE_REVIEW_URL: str = ""

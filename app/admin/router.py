@@ -47,7 +47,7 @@ async def get_brand_settings(_=Depends(get_current_admin)):
     from app.sms import exotel
 
     return {
-        "brand_name": settings.BRAND_NAME or "Amakund Producer Company Limited",
+        "brand_name": settings.BRAND_NAME or "Keshariya Tea Co.",
         "phone": settings.ADMIN_NOTIFY_PHONE or "9699164131",
         "email": settings.ADMIN_NOTIFY_EMAIL or "brjangu29@gmail.com",
         "locked": True,
