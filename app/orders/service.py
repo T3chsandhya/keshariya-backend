@@ -64,6 +64,36 @@ def _preferred_option_id(variant_info: dict | None) -> int | None:
     return color_id if color_id is not None else first_id
 
 
+def _combo_key(selections: list) -> frozenset:
+    pairs = set()
+    for s in selections or []:
+        if not isinstance(s, dict):
+            continue
+        v = (s.get("variant") or "").strip().lower()
+        o = (s.get("option") or "").strip().lower()
+        if v and o:
+            pairs.add((v, o))
+    return frozenset(pairs)
+
+
+def _find_variant_combination(product: Product, variant_info: dict | None) -> dict | None:
+    if not isinstance(variant_info, dict):
+        return None
+    selections = variant_info.get("selections")
+    if not isinstance(selections, list) or len(selections) < 2:
+        return None
+    want = _combo_key(selections)
+    combos = getattr(product, "variant_combinations", None) or []
+    if not isinstance(combos, list):
+        return None
+    for combo in combos:
+        if not isinstance(combo, dict):
+            continue
+        if _combo_key(combo.get("selections") or []) == want:
+            return combo
+    return None
+
+
 def _match_option_by_names(
     product: Product, variant_info: dict | None
 ) -> ProductVariantOption | None:
@@ -115,6 +145,30 @@ async def _apply_stock_for_items(
             )
 
         variant_info = item.get("variant_info")
+        combo = _find_variant_combination(product, variant_info)
+        if combo is not None:
+            combo_stock = int(combo.get("stock", 0) or 0)
+            if combo_stock < qty:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Insufficient stock for {label}",
+                )
+            if deduct:
+                want = _combo_key(combo.get("selections") or [])
+                next_combos = []
+                for entry in getattr(product, "variant_combinations", None) or []:
+                    if not isinstance(entry, dict):
+                        next_combos.append(entry)
+                        continue
+                    if _combo_key(entry.get("selections") or []) == want:
+                        next_combos.append(
+                            {**entry, "stock": combo_stock - qty}
+                        )
+                    else:
+                        next_combos.append(entry)
+                product.variant_combinations = next_combos
+            continue
+
         option: ProductVariantOption | None = None
         option_id = _preferred_option_id(variant_info)
         if option_id is not None:

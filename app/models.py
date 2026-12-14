@@ -174,6 +174,7 @@ class Product(Base):
     color_group_id: Mapped[Optional[str]] = mapped_column(String(36), index=True)
     seo_title: Mapped[Optional[str]] = mapped_column(String(200))
     seo_description: Mapped[Optional[str]] = mapped_column(String(320))
+    variant_combinations: Mapped[Optional[list]] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

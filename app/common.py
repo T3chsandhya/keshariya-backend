@@ -110,6 +110,9 @@ def serialize_product(product, include_relations=True) -> dict:
                 key=lambda i: (getattr(i, "position", 0) or 0, getattr(i, "id", 0) or 0),
             )
         ]
+        combos = getattr(product, "variant_combinations", None) or []
+        data["variant_combinations"] = combos if isinstance(combos, list) else []
+
         variants = _loaded("variants")
         data["variants"] = [
             {

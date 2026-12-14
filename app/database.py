@@ -358,6 +358,12 @@ async def connect_db():
         )
         await conn.execute(
             text(
+                "ALTER TABLE products "
+                "ADD COLUMN IF NOT EXISTS variant_combinations JSONB DEFAULT '[]'"
+            )
+        )
+        await conn.execute(
+            text(
                 "ALTER TABLE categories ADD COLUMN IF NOT EXISTS seo_title VARCHAR(200)"
             )
         )

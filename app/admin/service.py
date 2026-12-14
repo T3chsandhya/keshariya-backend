@@ -107,8 +107,38 @@ _PRODUCT_WRITE_FIELDS = frozenset(
         "colors",
         "seo_title",
         "seo_description",
+        "variant_combinations",
     }
 )
+
+
+def _clean_combinations(raw: list | None) -> list:
+    if not raw or not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        selections = item.get("selections") or []
+        cleaned_sels = []
+        for s in selections:
+            if not isinstance(s, dict):
+                continue
+            v = (s.get("variant") or "").strip()[:100]
+            o = (s.get("option") or "").strip()[:100]
+            if v and o:
+                cleaned_sels.append({"variant": v, "option": o})
+        if len(cleaned_sels) < 2:
+            continue
+        out.append(
+            {
+                "selections": cleaned_sels,
+                "price": float(item.get("price") or 0),
+                "mrp": float(item.get("mrp") or 0),
+                "stock": int(item.get("stock", 0) or 0),
+            }
+        )
+    return out
 
 
 def verify_password(plain: str, hashed: str) -> bool:
@@ -412,6 +442,9 @@ async def create_product(db: AsyncSession, data: dict) -> dict:
 
     try:
         variants_data = data.pop("variants", []) or []
+        data["variant_combinations"] = _clean_combinations(
+            data.pop("variant_combinations", None)
+        )
         category_ids = data.pop("category_ids", None)
         category_id = data.pop("category_id", None)
         data.pop("category", None)
@@ -551,6 +584,7 @@ async def duplicate_product(db: AsyncSession, product_id: int) -> dict | None:
         metafields=dict(source.metafields or {}),
         colors=list(source.colors or []),
         color_group_id=None,
+        variant_combinations=list(getattr(source, "variant_combinations", None) or []),
     )
     db.add(clone)
     await db.flush()
@@ -620,6 +654,10 @@ async def update_product(db: AsyncSession, product_id: int, data: dict) -> dict 
         return None
 
     variants_data = data.pop("variants", None)
+    if "variant_combinations" in data:
+        product.variant_combinations = _clean_combinations(
+            data.pop("variant_combinations", None)
+        )
     has_category_ids = "category_ids" in data
     has_category_id = "category_id" in data
     category_ids = data.pop("category_ids", None) if has_category_ids else None

@@ -45,6 +45,18 @@ class ProductVariant(BaseModel):
     options: list[ProductVariantOption]
 
 
+class VariantCombinationSelection(BaseModel):
+    variant: str
+    option: str
+
+
+class VariantCombination(BaseModel):
+    selections: list[VariantCombinationSelection]
+    price: float = Field(..., ge=0)
+    mrp: float = Field(..., ge=0)
+    stock: int = Field(default=0, ge=0)
+
+
 class ProductColorSwatch(BaseModel):
     name: str = ""
     hex: str
@@ -67,6 +79,7 @@ class ProductCreateRequest(BaseModel):
     is_featured: bool = False
     is_active: bool = True
     variants: Optional[list[ProductVariant]] = []
+    variant_combinations: Optional[list[VariantCombination]] = []
     metafields: Optional[dict[str, str]] = {}
     colors: Optional[list[ProductColorSwatch]] = None
     seo_title: Optional[str] = Field(default=None, max_length=200)
@@ -90,6 +103,7 @@ class ProductUpdateRequest(BaseModel):
     is_featured: Optional[bool] = None
     is_active: Optional[bool] = None
     variants: Optional[list[ProductVariant]] = None
+    variant_combinations: Optional[list[VariantCombination]] = None
     metafields: Optional[dict[str, str]] = None
     colors: Optional[list[ProductColorSwatch]] = None
     seo_title: Optional[str] = Field(default=None, max_length=200)
