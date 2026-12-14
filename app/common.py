@@ -79,6 +79,13 @@ def serialize_product(product, include_relations=True) -> dict:
         "seo_description": getattr(product, "seo_description", None) or "",
         "created_at": product.created_at.isoformat() if product.created_at else None,
         "updated_at": product.updated_at.isoformat() if product.updated_at else None,
+        "variant_combinations": (
+            list(combos)
+            if isinstance(
+                (combos := getattr(product, "variant_combinations", None) or []), list
+            )
+            else []
+        ),
     }
     cat_rel = _loaded("category_rel")
     if cat_rel is not None:
@@ -110,9 +117,6 @@ def serialize_product(product, include_relations=True) -> dict:
                 key=lambda i: (getattr(i, "position", 0) or 0, getattr(i, "id", 0) or 0),
             )
         ]
-        combos = getattr(product, "variant_combinations", None) or []
-        data["variant_combinations"] = combos if isinstance(combos, list) else []
-
         variants = _loaded("variants")
         data["variants"] = [
             {

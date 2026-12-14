@@ -64,13 +64,24 @@ def _preferred_option_id(variant_info: dict | None) -> int | None:
     return color_id if color_id is not None else first_id
 
 
+def _norm_option_label(raw: str) -> str:
+    import re
+
+    s = " ".join((raw or "").strip().lower().split())
+    s = re.sub(r"\bgrams?\b", "g", s)
+    s = re.sub(r"\bkgs?\b", "kg", s)
+    s = re.sub(r"(\d)\s*g\b", r"\1g", s)
+    s = re.sub(r"(\d)\s*kg\b", r"\1kg", s)
+    return " ".join(s.split())
+
+
 def _combo_key(selections: list) -> frozenset:
     pairs = set()
     for s in selections or []:
         if not isinstance(s, dict):
             continue
-        v = (s.get("variant") or "").strip().lower()
-        o = (s.get("option") or "").strip().lower()
+        v = " ".join((s.get("variant") or "").strip().lower().split())
+        o = _norm_option_label(s.get("option") or "")
         if v and o:
             pairs.add((v, o))
     return frozenset(pairs)

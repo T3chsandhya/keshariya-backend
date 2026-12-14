@@ -55,6 +55,7 @@ class VariantCombination(BaseModel):
     price: float = Field(..., ge=0)
     mrp: float = Field(..., ge=0)
     stock: int = Field(default=0, ge=0)
+    weight_grams: float | None = Field(default=None, ge=0)
 
 
 class ProductColorSwatch(BaseModel):

@@ -130,12 +130,15 @@ def _clean_combinations(raw: list | None) -> list:
                 cleaned_sels.append({"variant": v, "option": o})
         if len(cleaned_sels) < 2:
             continue
+        wg = item.get("weight_grams")
+        weight_grams = float(wg) if wg not in (None, "") else None
         out.append(
             {
                 "selections": cleaned_sels,
                 "price": float(item.get("price") or 0),
                 "mrp": float(item.get("mrp") or 0),
                 "stock": int(item.get("stock", 0) or 0),
+                "weight_grams": weight_grams,
             }
         )
     return out

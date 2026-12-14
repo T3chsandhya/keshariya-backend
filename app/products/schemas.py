@@ -20,6 +20,21 @@ class ProductVariant(BaseModel):
     options: list[ProductVariantOption]
 
 
+class VariantCombinationSelection(BaseModel):
+    variant: str
+    option: str
+
+
+class VariantCombination(BaseModel):
+    selections: list[VariantCombinationSelection]
+    price: float = Field(..., ge=0)
+    mrp: float = Field(..., ge=0)
+    stock: int = Field(default=0, ge=0)
+    weight_grams: float | None = Field(
+        default=None, ge=0, description="Shipping weight for this combination (not shown on PDP)"
+    )
+
+
 class ProductColorSwatch(BaseModel):
     name: str = ""
     hex: str
@@ -41,6 +56,7 @@ class ProductBase(BaseModel):
     is_featured: bool = False
     is_active: bool = True
     variants: list[ProductVariant] = []
+    variant_combinations: list[VariantCombination] = []
     metafields: dict[str, str] = {}
     colors: list[ProductColorSwatch] = []
 
