@@ -318,6 +318,21 @@ async def admin_push_order_shiprocket(
     )
 
 
+@router.get("/orders/{order_id}/shiprocket/label")
+async def admin_shiprocket_label(order_id: str, _=Depends(get_current_admin)):
+    return await shipping_service.generate_shiprocket_label(order_id)
+
+
+@router.get("/orders/{order_id}/shiprocket/manifest")
+async def admin_shiprocket_manifest(order_id: str, _=Depends(get_current_admin)):
+    return await shipping_service.generate_shiprocket_manifest(order_id)
+
+
+@router.get("/orders/{order_id}/shiprocket/invoice")
+async def admin_shiprocket_invoice(order_id: str, _=Depends(get_current_admin)):
+    return await shipping_service.generate_shiprocket_invoice(order_id)
+
+
 @router.post("/orders/{order_id}/shipmozo")
 async def admin_push_order_shipmozo(
     order_id: str, _=Depends(get_current_admin)

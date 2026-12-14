@@ -325,10 +325,18 @@ async def create_shipment(order_id: str) -> dict:
 
         existing.shiprocket_order_id = sr_order_id
         existing.shiprocket_shipment_id = sr_shipment_id
-        existing.status = str(api_result.get("status") or "created")
+        existing.status = "sent_to_shiprocket"
         existing.updated_at = utcnow()
 
+        if (order.order_status or "").lower() in ("pending", "confirmed", ""):
+            order.order_status = "processing"
+            order.updated_at = utcnow()
+
         await _maybe_assign_awb(existing)
+        if existing.status == "awb_assigned":
+            pass
+        elif existing.awb_code and existing.status == "sent_to_shiprocket":
+            existing.status = "awb_assigned"
 
         await db.commit()
         await db.refresh(existing)
@@ -411,6 +419,82 @@ async def get_shipment_for_order(order_id: str) -> dict | None:
         result = await db.execute(select(Shipment).where(Shipment.order_id == order_id))
         shipment = result.scalar_one_or_none()
         return serialize_shipment(shipment) if shipment else None
+
+
+async def _load_shiprocket_shipment(order_id: str) -> Shipment:
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Shipment).where(Shipment.order_id == order_id))
+        shipment = result.scalar_one_or_none()
+    if not shipment or not shipment.shiprocket_order_id:
+        raise HTTPException(status_code=404, detail="Shiprocket shipment not found")
+    return shipment
+
+
+def _pdf_url_from_response(data: dict, *keys: str) -> str | None:
+    if not isinstance(data, dict):
+        return None
+    for key in keys:
+        url = data.get(key)
+        if isinstance(url, str) and url.startswith("http"):
+            return url
+    for nested_key in ("response", "data", "payload"):
+        nested = data.get(nested_key)
+        if isinstance(nested, dict):
+            found = _pdf_url_from_response(nested, *keys)
+            if found:
+                return found
+    return None
+
+
+async def generate_shiprocket_label(order_id: str) -> dict:
+    shipment = await _load_shiprocket_shipment(order_id)
+    if not shipment.shiprocket_shipment_id:
+        raise HTTPException(status_code=400, detail="Missing Shiprocket shipment ID")
+    sid = int(shipment.shiprocket_shipment_id)
+    data = await _api("POST", "/courier/generate/label", json={"shipment_id": [sid]})
+    url = _pdf_url_from_response(data, "label_url")
+    if not url:
+        hint = data.get("response") or data.get("message") or str(data)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Label not available yet. Assign AWB in Shiprocket first. ({hint})",
+        )
+    return {"label_url": url, "awb_code": shipment.awb_code}
+
+
+async def generate_shiprocket_manifest(order_id: str) -> dict:
+    shipment = await _load_shiprocket_shipment(order_id)
+    if not shipment.shiprocket_shipment_id:
+        raise HTTPException(status_code=400, detail="Missing Shiprocket shipment ID")
+    sid = int(shipment.shiprocket_shipment_id)
+    data = await _api("POST", "/manifests/generate", json={"shipment_id": [sid]})
+    url = _pdf_url_from_response(data, "manifest_url")
+    if not url:
+        hint = data.get("message") or data.get("response") or str(data)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Manifest not ready. AWB and pickup must be done in Shiprocket. ({hint})",
+        )
+    return {"manifest_url": url}
+
+
+async def generate_shiprocket_invoice(order_id: str) -> dict:
+    shipment = await _load_shiprocket_shipment(order_id)
+    oid = int(shipment.shiprocket_order_id)
+    data = await _api("POST", "/orders/print/invoice", json={"ids": [oid]})
+    url = _pdf_url_from_response(data, "invoice_url")
+    if not url:
+        # Some responses nest under invoice_url array or pdf_url
+        url = _pdf_url_from_response(data, "pdf_url", "url")
+    if not url and isinstance(data.get("invoice_url"), list):
+        for item in data["invoice_url"]:
+            if isinstance(item, str) and item.startswith("http"):
+                url = item
+                break
+    if not url:
+        hint = data.get("message") or data.get("response") or str(data)
+        raise HTTPException(status_code=502, detail=f"Invoice not available. ({hint})")
+    return {"invoice_url": url}
 
 
 async def update_shipment_manual(shipment_id: str, updates: dict) -> dict:

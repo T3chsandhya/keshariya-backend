@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     SHIPROCKET_DEFAULT_LENGTH: float = 10
     SHIPROCKET_DEFAULT_BREADTH: float = 10
     SHIPROCKET_DEFAULT_HEIGHT: float = 10
+    # Optional x-api-key Shiprocket sends; set same value in Shiprocket → Settings → API → Webhooks
+    SHIPROCKET_WEBHOOK_TOKEN: str = ""
 
     # Shipmozo (manual push from Admin → Orders)
     SHIPMOZO_BASE_URL: str = "https://shipping-api.com/app/api/v1"
